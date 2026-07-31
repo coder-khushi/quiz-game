@@ -1,19 +1,26 @@
+
 // DOM Elements
 const startScreen = document.getElementById("start-screen");
 const quizScreen = document.getElementById("quiz-screen");
 const resultScreen = document.getElementById("result-screen");
+
 const startButton = document.getElementById("start-btn");
+const restartButton = document.getElementById("restart-btn");
+
 const questionText = document.getElementById("question-text");
-const answersContainer = document.getElementById("answers-container");
+const answersContainer = document.getElementById("answer-container");
+
 const currentQuestionSpan = document.getElementById("current-question");
-const totalQuestionsSpan = document.getElementById("total-questions");
+const totalQuestionsSpan = document.getElementById("total-question");
+
 const scoreSpan = document.getElementById("score");
 const finalScoreSpan = document.getElementById("final-score");
 const maxScoreSpan = document.getElementById("max-score");
 const resultMessage = document.getElementById("result-message");
-const restartButton = document.getElementById("restart-btn");
+
 const progressBar = document.getElementById("progress");
 
+// Quiz Questions
 const quizQuestions = [
   {
     question: "What is the capital of France?",
@@ -21,8 +28,8 @@ const quizQuestions = [
       { text: "London", correct: false },
       { text: "Berlin", correct: false },
       { text: "Paris", correct: true },
-      { text: "Madrid", correct: false },
-    ],
+      { text: "Madrid", correct: false }
+    ]
   },
   {
     question: "Which planet is known as the Red Planet?",
@@ -30,8 +37,8 @@ const quizQuestions = [
       { text: "Venus", correct: false },
       { text: "Mars", correct: true },
       { text: "Jupiter", correct: false },
-      { text: "Saturn", correct: false },
-    ],
+      { text: "Saturn", correct: false }
+    ]
   },
   {
     question: "What is the largest ocean on Earth?",
@@ -39,8 +46,8 @@ const quizQuestions = [
       { text: "Atlantic Ocean", correct: false },
       { text: "Indian Ocean", correct: false },
       { text: "Arctic Ocean", correct: false },
-      { text: "Pacific Ocean", correct: true },
-    ],
+      { text: "Pacific Ocean", correct: true }
+    ]
   },
   {
     question: "Which of these is NOT a programming language?",
@@ -48,53 +55,58 @@ const quizQuestions = [
       { text: "Java", correct: false },
       { text: "Python", correct: false },
       { text: "Banana", correct: true },
-      { text: "JavaScript", correct: false },
-    ],
+      { text: "JavaScript", correct: false }
+    ]
   },
   {
-    question: "What is the chemical symbol for gold?",
+    question: "What is the chemical symbol for Gold?",
     answers: [
       { text: "Go", correct: false },
       { text: "Gd", correct: false },
       { text: "Au", correct: true },
-      { text: "Ag", correct: false },
-    ],
-  },
+      { text: "Ag", correct: false }
+    ]
+  }
 ];
 
-// QUIZ STATE VARS
+// Quiz State
 let currentQuestionIndex = 0;
 let score = 0;
 let answersDisabled = false;
 
+// Initialize
 totalQuestionsSpan.textContent = quizQuestions.length;
 maxScoreSpan.textContent = quizQuestions.length;
 
-// event listeners
+// Event Listeners
 startButton.addEventListener("click", startQuiz);
 restartButton.addEventListener("click", restartQuiz);
 
+// Start Quiz
 function startQuiz() {
-  // reset vars
   currentQuestionIndex = 0;
   score = 0;
-  scoreSpan.textContent = 0;
+  answersDisabled = false;
+
+  scoreSpan.textContent = score;
 
   startScreen.classList.remove("active");
+  resultScreen.classList.remove("active");
   quizScreen.classList.add("active");
 
   showQuestion();
 }
 
+// Display Current Question
 function showQuestion() {
-  // reset state
   answersDisabled = false;
 
   const currentQuestion = quizQuestions[currentQuestionIndex];
 
   currentQuestionSpan.textContent = currentQuestionIndex + 1;
 
-  const progressPercent = (currentQuestionIndex / quizQuestions.length) * 100;
+  const progressPercent =
+    ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
   progressBar.style.width = progressPercent + "%";
 
   questionText.textContent = currentQuestion.question;
@@ -103,10 +115,9 @@ function showQuestion() {
 
   currentQuestion.answers.forEach((answer) => {
     const button = document.createElement("button");
+
     button.textContent = answer.text;
     button.classList.add("answer-btn");
-
-    // what is dataset? it's a property of the button element that allows you to store custom data
     button.dataset.correct = answer.correct;
 
     button.addEventListener("click", selectAnswer);
@@ -115,8 +126,8 @@ function showQuestion() {
   });
 }
 
+// Answer Selection
 function selectAnswer(event) {
-  // optimization check
   if (answersDisabled) return;
 
   answersDisabled = true;
@@ -124,13 +135,14 @@ function selectAnswer(event) {
   const selectedButton = event.target;
   const isCorrect = selectedButton.dataset.correct === "true";
 
-  // Here Array.from() is used to convert the NodeList returned by answersContainer.children into an array, this is because the NodeList is not an array and we need to use the forEach method
   Array.from(answersContainer.children).forEach((button) => {
     if (button.dataset.correct === "true") {
       button.classList.add("correct");
     } else if (button === selectedButton) {
       button.classList.add("incorrect");
     }
+
+    button.disabled = true;
   });
 
   if (isCorrect) {
@@ -141,7 +153,6 @@ function selectAnswer(event) {
   setTimeout(() => {
     currentQuestionIndex++;
 
-    // check if there are more questions or if the quiz is over
     if (currentQuestionIndex < quizQuestions.length) {
       showQuestion();
     } else {
@@ -150,6 +161,7 @@ function selectAnswer(event) {
   }, 1000);
 }
 
+// Show Result
 function showResults() {
   quizScreen.classList.remove("active");
   resultScreen.classList.add("active");
@@ -159,20 +171,21 @@ function showResults() {
   const percentage = (score / quizQuestions.length) * 100;
 
   if (percentage === 100) {
-    resultMessage.textContent = "Perfect! You're a genius!";
+    resultMessage.textContent = "Perfect! You answered every question correctly.";
   } else if (percentage >= 80) {
-    resultMessage.textContent = "Great job! You know your stuff!";
+    resultMessage.textContent = "Great job! You scored very well.";
   } else if (percentage >= 60) {
-    resultMessage.textContent = "Good effort! Keep learning!";
+    resultMessage.textContent = "Good effort! Keep practicing.";
   } else if (percentage >= 40) {
-    resultMessage.textContent = "Not bad! Try again to improve!";
+    resultMessage.textContent = "Not bad. Try again to improve your score.";
   } else {
-    resultMessage.textContent = "Keep studying! You'll get better!";
+    resultMessage.textContent = "Keep studying and try again.";
   }
 }
 
+// Restart Quiz
 function restartQuiz() {
+  progressBar.style.width = "0%";
   resultScreen.classList.remove("active");
-
   startQuiz();
 }
